@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safari — Next</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f9f9fb;
+      --glass: rgba(255,255,255,0.6);
+      --text: #1c1c1e;
+      --subtle: #86868b;
+      --accent: #007aff;
+      --ring: rgba(0,122,255,0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #ffffff 0%, var(--bg) 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 900px;
+      padding: 40px 24px;
+      text-align: center;
+      animation: fadeInUp 1s cubic-bezier(.22,1,.36,1);
+    }
+
+    .omnibox {
+      background: var(--glass);
+      backdrop-filter: blur(40px);
+      border-radius: 28px;
+      padding: 20px 26px;
+      box-shadow: 0 40px 90px rgba(0,0,0,0.12);
+      transition: box-shadow 0.4s ease, transform 0.4s ease;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.8s forwards;
+    }
+
+    .omnibox.focused {
+      box-shadow: 0 0 0 6px var(--ring), 0 50px 120px rgba(0,0,0,0.18);
+      transform: translateY(-2px);
+    }
+
+    .omnibox input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 1.6rem;
+      font-weight: 500;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .omnibox input::placeholder {
+      color: var(--subtle);
+      font-weight: 400;
+    }
+
+    .intent {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .intent.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.04);
+      font-size: 0.9rem;
+      color: var(--subtle);
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+
+    .pill:hover {
+      background: rgba(0,0,0,0.08);
+      color: var(--text);
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--subtle);
+      min-height: 1em;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .hint.visible {
+      opacity: 1;
+    }
+
+    footer {
+      margin-top: 80px;
+      font-size: 0.8rem;
+      color: var(--subtle);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 1s 1s forwards;
+    }
+
+    .apps {
+      margin-top: 70px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 22px;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
+      justify-items: center;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 1s 0.5s forwards;
+    }
+
+    .app {
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(20px);
+      border-radius: 18px;
+      padding: 20px 16px 18px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 22px 50px rgba(0,0,0,0.14);
+    }
+
+    .app img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      transition: transform 0.3s ease;
+    }
+
+    .app span {
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    /* Center the last app (ChatGPT) */
+    .apps .app:last-child {
+      justify-self: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="omnibox" id="box">
+      <input id="input" placeholder="Search or enter a question" autofocus />
+    </div>
+
+    <div class="intent" id="intent">
+      <div class="pill" data-mode="summarize">Summarize</div>
+      <div class="pill" data-mode="explain">Explain simply</div>
+      <div class="pill" data-mode="compare">Compare</div>
+      <div class="pill" data-mode="best">Best result</div>
+    </div>
+
+    <div class="hint" id="hint"></div>
+
+    <div class="apps" id="apps">
+      <div class="app" data-url="https://apple.com">
+        <img src="https://www.google.com/s2/favicons?domain=apple.com&sz=64" alt="Apple" />
+        <span>Apple</span>
+      </div>
+      <div class="app" data-url="https://google.com">
+        <img src="https://www.google.com/s2/favicons?domain=google.com&sz=64" alt="Google" />
+        <span>Google</span>
+      </div>
+      <div class="app" data-url="https://youtube.com">
+        <img src="https://www.google.com/s2/favicons?domain=youtube.com&sz=64" alt="YouTube" />
+        <span>YouTube</span>
+      </div>
+      <div class="app" data-url="https://twitter.com">
+        <img src="https://www.google.com/s2/favicons?domain=twitter.com&sz=64" alt="X" />
+        <span>X</span>
+      </div>
+      <div class="app" data-url="https://github.com">
+        <img src="https://www.google.com/s2/favicons?domain=github.com&sz=64" alt="GitHub" />
+        <span>GitHub</span>
+      </div>
+      <div class="app" data-url="https://chat.openai.com">
+        <img src="https://www.google.com/s2/favicons?domain=openai.com&sz=64" alt="ChatGPT" />
+        <span>ChatGPT</span>
+      </div>
+    </div>
+
+    <footer>
+      Quietly powerful.
+    </footer>
+  </div>
+
+  <script>
+    const input = document.getElementById('input');
+    const intent = document.getElementById('intent');
+    const box = document.getElementById('box');
+    const hint = document.getElementById('hint');
+
+    function isURL(value) {
+      try {
+        new URL(value.startsWith('http') ? value : 'https://' + value);
+        return value.includes('.') && !value.includes(' ');
+      } catch {
+        return false;
+      }
+    }
+
+    input.addEventListener('focus', () => {
+      intent.classList.add('visible');
+      box.classList.add('focused');
+    });
+
+    input.addEventListener('blur', () => {
+      if (!input.value) {
+        intent.classList.remove('visible');
+        box.classList.remove('focused');
+        hint.classList.remove('visible');
+      }
+    });
+
+    input.addEventListener('input', () => {
+      if (!input.value) {
+        hint.classList.remove('visible');
+        return;
+      }
+      hint.textContent = isURL(input.value) ? 'Press Enter to visit website' : 'Press Enter to search';
+      hint.classList.add('visible');
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const value = input.value.trim();
+      if (!value) return;
+      if (isURL(value)) {
+        const url = value.startsWith('http') ? value : 'https://' + value;
+        window.location.href = url;
+      } else {
+        window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(value);
+      }
+    });
+
+    document.querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const value = input.value.trim();
+        if (!value) return;
+        const mode = pill.dataset.mode;
+        const queryMap = {
+          summarize: `summarize ${value}`,
+          explain: `explain ${value} simply`,
+          compare: `compare ${value}`,
+          best: `best ${value}`
+        };
+        const q = queryMap[mode] || value;
+        window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+      });
+    });
+
+    document.querySelectorAll('.app').forEach(app => {
+      app.addEventListener('click', () => {
+        window.location.href = app.dataset.url;
+      });
+    });
+  </script>
+</body>
+</html>
